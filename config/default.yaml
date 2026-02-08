@@ -1,0 +1,48 @@
+# Default configuration for DPO Preference Alignment
+# with x-transformers
+
+# ── Model Architecture ──
+model:
+  num_tokens: 256          # Vocabulary size (byte-level)
+  max_seq_len: 512         # Maximum sequence length
+  dim: 512                 # Model dimension
+  depth: 6                 # Number of transformer layers
+  heads: 8                 # Number of attention heads
+  rotary_pos_emb: true     # Use rotary positional embeddings
+
+# ── Pretraining ──
+pretrain:
+  num_batches: 10000       # Total pretraining steps
+  batch_size: 4            # Batch size
+  gradient_accumulate: 4   # Gradient accumulation steps
+  learning_rate: 1.0e-4    # Learning rate
+  max_grad_norm: 0.5       # Gradient clipping norm
+  validate_every: 100      # Validation frequency (steps)
+  generate_every: 500      # Generation frequency (steps)
+  generate_length: 256     # Tokens to generate during evaluation
+  checkpoint_dir: checkpoints/pretrain
+
+# ── Preference Dataset ──
+data:
+  seq_len: 512             # Sequence length for preference pairs
+  prompt_len: 128          # Prompt length within each sequence
+  num_train_samples: 5000  # Number of training preference pairs
+  num_val_samples: 500     # Number of validation preference pairs
+  batch_size: 4            # Batch size for DPO training
+
+# ── DPO Training ──
+dpo:
+  beta: 0.1                # DPO temperature (KL penalty strength)
+  learning_rate: 1.0e-5    # Lower LR for alignment fine-tuning
+  num_steps: 2000          # Total DPO training steps
+  max_grad_norm: 1.0       # Gradient clipping norm
+  log_every: 10            # Logging frequency (steps)
+  validate_every: 100      # Validation frequency (steps)
+  checkpoint_dir: checkpoints/dpo
+
+# ── Evaluation ──
+evaluate:
+  num_prompts: 10          # Number of prompts to evaluate
+  generate_length: 256     # Tokens to generate per prompt
+  temperature: 0.8         # Sampling temperature
+  top_k: 50                # Top-k filtering
